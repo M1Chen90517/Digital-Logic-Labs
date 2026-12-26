@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字逻辑实验台</title>
+<style>
+body{background:#091926;color:#dceaf0;font:16px/1.6 system-ui;margin:5vh auto;padding:0 4%;max-width:880px}
+small,h2{color:#6be2cd;letter-spacing:.15em}h1{margin:.3em 0}button{cursor:pointer;font:inherit;border:1px solid #638599;border-radius:10px;background:#153043;color:inherit;padding:12px 6%;margin-right:2%}
+[aria-pressed=true],.on{color:#06282d;background:#6be2cd}
+section{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font:16px/2 monospace}
+td,th{text-align:center;padding:3px 9px;border-bottom:1px solid #254455}th{color:#9cbbd2}output{display:block;margin:24px 0;border-left:3px solid #ffbe70;padding:12px;background:#112b3e}
+</style>
+<small>LOGIC / 01 — 04</small><h1>一组输入，四种运算</h1>
+<p>点击开关改变输入。C 分别代表进位、借位、第三票或第三路故障。</p>
+<button>A</button><button>B</button><button>C</button>
+<output aria-live="polite"></output><section><table>
+<thead><tr><th>ABC</th><th>和 / 进位</th><th>差 / 借位</th><th>表决</th><th>故障数 / 报警</th></tr></thead><tbody></tbody></table></section>
+<p>观察进位、表决与报警三列。三者都要求至少两个输入为 1。</p>
+<script src="logic.js"></script><script>
+const keys=document.querySelectorAll('button')
+function draw(n){
+  const bits=n.toString(2).padStart(3,'0')
+  keys.forEach((k,i)=>{
+    k.textContent='ABC'[i]+'  '+bits[i]
+    k.setAttribute('aria-pressed',bits[i]==='1')
+    k.onclick=()=>draw(n^(4>>i))
+  })
+  let html=''
+  for(let j=0;j<8;j++){
+    const v=j.toString(2).padStart(3,'0'),r=solve(...Array.from(v,Number))
+    html+='<tr class="'+(n===j?'on':'')+'"><td>'+v+'</td>'+r.map(x=>'<td>'+x.join(' / ')+'</td>').join('')+'</tr>'
+    if(j===n)document.querySelector('output').textContent=
+      '加法值 '+(r[0][0]+2*r[0][1])+'　减法值 '+(r[1][0]-2*r[1][1])+'　'+(r[2][0]?'表决通过':'未通过')+'　'+r[3][0]+' 路故障 · '+(r[3][1]?'报警':'未报警')
+  }
+  document.querySelector('tbody').innerHTML=html
+}
+draw(3)
+</script></html>
