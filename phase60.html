@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>四阶段循环计数 · 20 → 5 → 30 → 5</title><style>body{background:#0f1b26;color:#e5edf5;font:17px/1.7 system-ui;margin:6vw auto;width:min(90%,890px)}small,output{color:#71e7cd}h1{font-size:clamp(24px,4vw,37px)}section{background:#172c3c;border:1px solid #274559;padding:22px;border-radius:16px;margin:20px 0}button,input,select{accent-color:#71e7cd;padding:9px;border:1px solid #416075;font:inherit;border-radius:7px;margin:5px;background:#183449;color:white}button{cursor:pointer}button:hover{border-color:#71e7cd}output{display:block;font:bold clamp(22px,4vw,36px) monospace;margin:14px 0}p{color:#bfd3e1}svg{width:100%}b{color:#ffc475}</style><small>电子实验室 / PHASE60</small><h1>四阶段循环计数 · 20 → 5 → 30 → 5</h1><p>两个阶段都剩 5 拍，下一步却不同。点 B 或 D，再跳到下一阶段，看看电路为什么需要保存阶段编号。</p>
+<section><div id="track" style="display:flex"></div>
+<output id="display"></output><p id="bits"></p>
+<label>周期内已走拍数 <input id="cursor" type="range" min="0" max="59"></label>
+<div><button id="prev">退一拍</button><button id="next">进一拍</button><button id="jump">下一阶段</button><button id="start">复位</button></div>
+<button id="b">B 起点</button><button id="d">D 起点</button></section>
+<p>每拍先观察当前状态。剩余 1 拍时，下个上升沿直接装入下一段长度。没有额外的 0 拍。四段共 60 拍，若每秒输入一个脉冲，一圈就是一分钟。</p>
+<script>
+const el=id=>document.getElementById(id),len=[20,5,30,5];
+let s=0,r=20;
+function step(){
+ if(--r===0){s=(s+1)%4;r=len[s]}
+}
+function seek(t){
+ s=0;r=20;
+ for(let i=0;i<(t%60+60)%60;i++)step();
+ draw();
+}
+function draw(){
+ const n=len.slice(0,s+1).reduce((a,b)=>a+b,0)-r;
+ el('cursor').value=n;
+ el('track').innerHTML=len.map((v,i)=>'<div style="text-align:center;flex:'+v+';background:'+(i===s?'#71e7cd;color:#102333':'#28465a')+'">'+'ABCD'[i]+'<br>'+v+'</div>').join('');
+ el('display').textContent='阶段 '+'ABCD'[s]+'　剩 '+r+' 拍';
+ el('bits').textContent='已走 '+n+' 拍　阶段码 '+s.toString(2).padStart(2,'0')+'　剩余计数 '+r.toString(2).padStart(5,'0');
+}
+el('cursor').oninput=()=>seek(+el('cursor').value);
+el('prev').onclick=()=>seek(+el('cursor').value-1);
+el('next').onclick=()=>{step();draw()};
+el('jump').onclick=()=>seek(+el('cursor').value+r);
+el('start').onclick=()=>seek(0);
+el('b').onclick=()=>seek(20);el('d').onclick=()=>seek(55);draw();
+</script></html>
