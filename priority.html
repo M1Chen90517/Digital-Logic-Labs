@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>优先编码 · 同时按下多个输入</title><style>body{background:#0f1b26;color:#e5edf5;font:17px/1.7 system-ui;margin:6vw auto;width:min(90%,890px)}small,output{color:#71e7cd}h1{font-size:clamp(24px,4vw,37px)}section{background:#172c3c;border:1px solid #274559;padding:22px;border-radius:16px;margin:20px 0}button,input,select{accent-color:#71e7cd;padding:9px;border:1px solid #416075;font:inherit;border-radius:7px;margin:5px;background:#183449;color:white}button{cursor:pointer}button:hover{border-color:#71e7cd}output{display:block;font:bold clamp(22px,4vw,36px) monospace;margin:14px 0}p{color:#bfd3e1}svg{width:100%}b{color:#ffc475}</style><small>电子实验室 / PRIORITY</small><h1>优先编码 · 同时按下多个输入</h1><p>选择编号最大的有效输入。先按 2，再按 6，最后松开 6。注意 2 一直保持有效。</p>
+<section><button id="mode">切换模式</button><button id="clear">全部释放</button><button id="example">同时按 2 和 6</button>
+<p id="label"></p><div id="keys"></div><output id="winner"></output><p id="code"></p><p id="hint"></p></section>
+<p>端子电平为 0 表示按下。先把最高有效编号写成二进制，再逐位取反得到输出。没有请求时输出全 1，所以八路模式还需要区分「只有 0 号按下」和「没有按键」。</p>
+<script>
+const el=id=>document.getElementById(id);
+let nine=false,mask=0;
+function encode(n,m){
+ const width=n?4:3;
+ let best=-1;
+ for(let i=n?1:0;i<=(n?9:7);i++)if(m&(1<<i))best=i;
+ return {best,width,out:((1<<width)-1)^Math.max(best,0)};
+}
+function draw(){
+ const {best,width,out}=encode(nine,mask);
+ el('label').textContent=nine?'九路 1–9 · 四位输出':'八路 0–7 · 三位输出';
+ el('keys').innerHTML='';
+ for(let i=nine?1:0;i<=(nine?9:7);i++){
+ const on=!!(mask&(1<<i));
+ el('keys').innerHTML+='<button data-key="'+i+'" aria-pressed="'+on+'" style="color:'+(on?'#ffc475':'#edf5fb')+'">I'+i+' = '+(+!on)+'</button>';
+ }
+ el('winner').textContent=best<0?'没有请求':'选中 I'+best;
+ el('code').textContent='反码输出 '+out.toString(2).padStart(width,'0')+'　有效标记 '+Number(best>=0);
+ el('hint').textContent=best<0?'按任意端子开始。':'低于 '+best+' 的请求不会改变当前结果。';
+}
+el('keys').onclick=e=>{const k=e.target.dataset.key;if(k!==undefined){mask^=1<<Number(k);draw()}};
+el('clear').onclick=()=>{mask=0;draw()};
+el('mode').onclick=()=>{nine=!nine;mask=0;draw()};
+el('example').onclick=()=>{mask=68;draw()};draw();
+</script></html>
