@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模 25 与任意进制计数器</title><style>body{background:#0f1b26;color:#e5edf5;font:17px/1.7 system-ui;margin:6vw auto;width:min(90%,890px)}small,output{color:#71e7cd}h1{font-size:clamp(24px,4vw,37px)}section{background:#172c3c;border:1px solid #274559;padding:22px;border-radius:16px;margin:20px 0}button,input,select{accent-color:#71e7cd;padding:9px;border:1px solid #416075;font:inherit;border-radius:7px;margin:5px;background:#183449;color:white}button{cursor:pointer}button:hover{border-color:#71e7cd}output{display:block;font:bold clamp(22px,4vw,36px) monospace;margin:14px 0}p{color:#bfd3e1}svg{width:100%}b{color:#ffc475}</style><small>电子实验室 / MODULO</small><h1>模 25 与任意进制计数器</h1><p>先跳到末态，再给一个时钟。模 25 的 25 个状态从 0 数到 24。</p>
+<section><label>模数 M <input type="number" id="base" min="2" max="256" value="25"></label><button id="apply">应用并归零</button><p id="spec"></p>
+<output id="digits"></output><div id="bits"></div><p id="history"></p></section>
+<label><input type="checkbox" id="enable" checked>允许计数</label><label><input id="clear" type="checkbox">同步清零</label>
+<div><button id="edge">时钟 ↑</button><button id="last">预置末态</button><button id="restart">复位实验</button></div>
+<p>同步清零只在时钟上升沿生效，优先于计数使能。进位标记最近一次时钟是否从末态回到零。这里只模拟理想逻辑。</p>
+<script>
+const el=id=>document.getElementById(id);
+function step(q,m,en,clr){
+ if(clr)return [0,0];
+ if(!en)return [q,0];
+ return q===m-1?[0,1]:[q+1,0];
+}
+let m=25,q=0,c=0,log=[0];
+function render(){
+ const w=Math.ceil(Math.log2(m)),s=q.toString(2).padStart(w,'0');
+ el('spec').textContent='范围 0–'+(m-1)+'　需要 '+w+' 位　未使用编码 '+(2**w-m)+' 个';
+ el('digits').textContent='Q = '+q+'　进位 '+c;
+ el('bits').innerHTML=[...s].map((v,i)=>'<span style="display:inline-block;text-align:center;width:11%;background:'+(v==='1'?'#17695e':'#112330')+'">'+v+'<br><small>'+2**(w-i-1)+'</small></span>').join('');
+ el('history').textContent='最近状态　'+log.join(' → ');
+}
+function preset(n){q=n;c=0;log=[n];render()}
+el('apply').onclick=()=>{
+ const x=Number(el('base').value);
+ if(!Number.isInteger(x)||x<2||x>256){el('spec').textContent='请填写 2 到 256 的整数';return}
+ m=x;preset(0);
+};
+el('edge').onclick=()=>{[q,c]=step(q,m,el('enable').checked,el('clear').checked);log=log.concat(q).slice(-9);render()};
+el('last').onclick=()=>preset(m-1);
+el('restart').onclick=()=>{el('enable').checked=true;el('clear').checked=false;el('base').value=m;preset(0)};
+render();
+</script></html>
