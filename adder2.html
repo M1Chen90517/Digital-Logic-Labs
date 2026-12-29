@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>两位加法 · 进位与大小比较</title><style>body{background:#0f1b26;color:#e5edf5;font:17px/1.7 system-ui;margin:6vw auto;width:min(90%,890px)}small,output{color:#71e7cd}h1{font-size:clamp(24px,4vw,37px)}section{background:#172c3c;border:1px solid #274559;padding:22px;border-radius:16px;margin:20px 0}button,input,select{accent-color:#71e7cd;padding:9px;border:1px solid #416075;font:inherit;border-radius:7px;margin:5px;background:#183449;color:white}button{cursor:pointer}button:hover{border-color:#71e7cd}output{display:block;font:bold clamp(22px,4vw,36px) monospace;margin:14px 0}p{color:#bfd3e1}svg{width:100%}b{color:#ffc475}</style><small>电子实验室 / ADDER2</small><h1>两位加法 · 进位与大小比较</h1><p>试试 01 + 01。低位进位如何传给高位？再试试 11 + 01，观察只保留两位时会丢失什么。</p>
+<section><p>点位按钮翻转 0 和 1，左侧为高位。</p>
+<div>A <button id="a1"></button><button id="a0"></button>　B <button id="b1"></button><button id="b0"></button>　输入进位 <button id="cin"></button></div>
+<output id="sum"></output><div id="trace"></div><p id="cmp"></p><button id="ex1">01 + 01</button><button id="ex2">11 + 01</button><button id="ex3">00 + 11 + 1</button></section>
+<p>每一级用异或得到和位，三个输入中至少两个为 1 就向上进位。比较器先看最高位，只有最高位相同时才看最低位。输入进位参与加法，不参与 A 与 B 的比较。</p>
+<script>
+const el=id=>document.getElementById(id);
+function fa(a,b,c){return [a^b^c,(a&b)|(a&c)|(b&c)]}
+function run(a,b,c){
+ const [s0,k]=fa(a&1,b&1,c),[s1,h]=fa(a>>1,b>>1,k);
+ const mask=((a^b)&2)?2:1;
+ return {s0,k,s1,h,cmp:Math.sign((a&mask)-(b&mask))};
+}
+let a=1,b=1,c=0;
+function draw(){
+ const z=run(a,b,c);
+ [a>>1,a&1,b>>1,b&1,c].forEach((v,i)=>el(['a1','a0','b1','b0','cin'][i]).textContent=String(v));
+ el('sum').textContent='二进制 '+z.h+z.s1+z.s0+'　十进制 '+(4*z.h+2*z.s1+z.s0);
+ el('trace').innerHTML='低位　和 '+z.s0+'　传给高位 <b>'+z.k+'</b><br>高位　和 '+z.s1+'　最终进位 <b>'+z.h+'</b><br>两位寄存器仅保存 '+z.s1+z.s0;
+ el('cmp').textContent='比较结果　A '+['<','=','>'][z.cmp+1]+' B';
+}
+for(let i=0;i<2;i++){
+ el('a'+i).onclick=()=>{a^=1<<i;draw()};
+ el('b'+i).onclick=()=>{b^=1<<i;draw()};
+}
+el('cin').onclick=()=>{c^=1;draw()};
+el('ex1').onclick=()=>{a=b=1;c=0;draw()};
+el('ex2').onclick=()=>{a=3;b=1;c=0;draw()};
+el('ex3').onclick=()=>{a=0;b=3;c=1;draw()};draw();
+</script></html>
