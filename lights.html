@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>水彩灯 · 分频与八路译码</title><style>body{background:#0f1b26;color:#e5edf5;font:17px/1.7 system-ui;margin:6vw auto;width:min(90%,890px)}small,output{color:#71e7cd}h1{font-size:clamp(24px,4vw,37px)}section{background:#172c3c;border:1px solid #274559;padding:22px;border-radius:16px;margin:20px 0}button,input,select{accent-color:#71e7cd;padding:9px;border:1px solid #416075;font:inherit;border-radius:7px;margin:5px;background:#183449;color:white}button{cursor:pointer}button:hover{border-color:#71e7cd}output{display:block;font:bold clamp(22px,4vw,36px) monospace;margin:14px 0}p{color:#bfd3e1}svg{width:100%}b{color:#ffc475}</style><small>电子实验室 / LIGHTS</small><h1>水彩灯 · 分频与八路译码</h1><p>先点四次「单个脉冲」。余数归零时，地址从 000 变成 001，亮灯从 Y0 移到 Y1。</p>
+<section><div id="lamps" style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;text-align:center"></div>
+<output id="bits" aria-live="polite"></output>
+<div id="bar" style="height:8px;background:#0c1821"><div id="fill" style="background:#71e7cd;height:100%"></div></div>
+<p id="info"></p><button id="pulse">单个脉冲</button><button id="skip">下一地址</button><button id="play">自动运行</button><button id="reset">复位计数</button>
+</section>
+<label>每步脉冲数 <select id="div"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+<label><input type="checkbox" checked id="enable">允许译码</label>
+<p>换分频比会清零计数。自动模式每秒约 4 个输入脉冲。关闭译码后，灯全灭，内部计数仍继续。复位只清除计数。</p>
+<section><b>读懂输出</b><p>地址按 C、B、A 从高位到低位显示，A 的权重是 1。选中的 Y 输出 0，其余输出 1。每盏灯下方的数字是逻辑电平。八路输出按 Y0 到 Y7 从左到右排列。</p><div id="steps"></div></section>
+<script>
+const el=id=>document.getElementById(id);
+const hues=['#ff8787','#ffa862','#f6d76c','#a7ec72','#57e5bc','#68cfff','#9aabff','#ee95ff'];
+let total=0,timer=null;
+function decode(n,d,en){
+ const addr=Math.floor(n/d)&7;
+ return {addr,rest:n%d,mask:en?255^(1<<addr):255};
+}
+function draw(){
+ const d=+el('div').value,en=el('enable').checked;
+ const {addr,rest,mask}=decode(total,d,en);
+ el('lamps').innerHTML=hues.map((color,j)=>{
+ const v=(mask>>j)&1;
+ return '<div>Y'+j+'<div style="background:'+(v?'#293f50':color)+';border:1px solid '+color+';border-radius:50%;aspect-ratio:1;width:80%;max-width:55px;margin:12px auto;box-shadow:0 0 '+(v?'0 transparent':'22px '+color)+'"></div>'+v+'</div>';
+ }).join('');
+ el('bits').textContent='CBA '+addr.toString(2).padStart(3,'0')+'　'+(en?'Y'+addr+' 亮':'译码关闭');
+ el('info').textContent='累计 '+total+' 脉冲　余数 '+rest+'　再来 '+(d-rest)+' 拍换位';
+ el('fill').style.width=100*rest/d+'%';
+ el('steps').textContent='每圈 '+8*d+' 个脉冲。在 4 Hz 下，每步 '+d/4+' 秒，完整一圈 '+2*d+' 秒。';
+}
+function pause(){
+ if(timer!==null)clearInterval(timer);
+ timer=null;el('play').textContent='自动运行';
+}
+function tick(){total++;draw()}
+el('div').value='4';el('enable').checked=true;
+el('pulse').onclick=()=>{pause();tick()};
+el('skip').onclick=()=>{pause();const d=+el('div').value;total+=d-total%d;draw()};
+el('play').onclick=()=>{
+ if(timer!==null)return pause();
+ timer=setInterval(tick,250);el('play').textContent='暂停';
+};
+el('reset').onclick=el('div').onchange=()=>{pause();total=0;draw()};
+el('enable').onchange=draw;draw();
+</script></html>
