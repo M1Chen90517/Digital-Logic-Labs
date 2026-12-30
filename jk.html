@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JK 触发器 · 上升沿采样</title><style>body{background:#0f1b26;color:#e5edf5;font:17px/1.7 system-ui;margin:6vw auto;width:min(90%,890px)}small,output{color:#71e7cd}h1{font-size:clamp(24px,4vw,37px)}section{background:#172c3c;border:1px solid #274559;padding:22px;border-radius:16px;margin:20px 0}button,input,select{accent-color:#71e7cd;padding:9px;border:1px solid #416075;font:inherit;border-radius:7px;margin:5px;background:#183449;color:white}button{cursor:pointer}button:hover{border-color:#71e7cd}output{display:block;font:bold clamp(22px,4vw,36px) monospace;margin:14px 0}p{color:#bfd3e1}svg{width:100%}b{color:#ffc475}</style><h1>JK 触发器 · 上升沿采样</h1><section><button id="j"></button><button id="k"></button><button id="clock">时钟 ↑</button><button id="reset">异步清零脉冲</button><output id="state"></output><p id="hint"></p><div id="history"></div></section>改变输入不直接改变输出。J、K 都为 1 时，每次上升沿翻转一次。清零按钮只产生一次清零脉冲。
+<script>
+const el=id=>document.getElementById(id);
+let q=0,j=0,k=0,h=[];
+function edge(a,b,c){return (a & (1-c)) | ((1-b)&c)}
+function draw(){
+ el('j').textContent='J = '+j;el('k').textContent='K = '+k;
+ el('state').textContent='Q = '+q+'　反相输出 '+(1-q);
+ el('hint').textContent='下个上升沿将'+['保持','清零','置位','翻转'][2*j+k];
+ el('history').textContent='最近事件　'+h.slice(-6).join(' ｜ ');
+}
+el('j').onclick=()=>{j^=1;draw()};
+el('k').onclick=()=>{k^=1;draw()};
+el('clock').onclick=()=>{q=edge(j,k,q);h.push('↑ '+j+k+' → '+q);draw()};
+el('reset').onclick=()=>{q=0;h.push('清零');draw()};draw();
+</script></html>

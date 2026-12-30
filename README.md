@@ -64,3 +64,7 @@
 ## 四人表决 · 平票怎么办
 
 双击 [vote4.html](vote4.html)。比较严格多数和 A 裁决两种约定，检查全部 16 种投票。 运行 `node test-vote4.cjs` 自测。
+
+## JK 触发器 · 上升沿采样
+
+双击 [jk.html](jk.html)。点击 J 和 K 改变输入，再送入时钟。遍历两种初态与所有四拍输入序列，另测异步清零。 运行 `node test-jk.cjs` 自测。
