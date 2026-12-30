@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>四人表决 · 平票怎么办</title><style>body{background:#0f1b26;color:#e5edf5;font:17px/1.7 system-ui;margin:6vw auto;width:min(90%,890px)}small,output{color:#71e7cd}h1{font-size:clamp(24px,4vw,37px)}section{background:#172c3c;border:1px solid #274559;padding:22px;border-radius:16px;margin:20px 0}button,input,select{accent-color:#71e7cd;padding:9px;border:1px solid #416075;font:inherit;border-radius:7px;margin:5px;background:#183449;color:white}button{cursor:pointer}button:hover{border-color:#71e7cd}output{display:block;font:bold clamp(22px,4vw,36px) monospace;margin:14px 0}p{color:#bfd3e1}svg{width:100%}b{color:#ffc475}</style><h1>四人表决 · 平票怎么办</h1><p>点击任意人切换投票。试着保持两票赞成，只改变谁投赞成票。</p><section><button id="a"></button><button id="b"></button><button id="c"></button><button id="d"></button><output id="result"></output><p id="tie"></p><button id="reset">清空</button></section>严格多数需至少三票。第二种规则仅在二比二时采用 A 的选择。
+<script>
+let m=0;const el=id=>document.getElementById(id);
+function vote(x){const n=x.toString(2).split('1').length-1;return [n,n>2,n>2||(n===2&&!!(x&1))]}
+function draw(){
+ const [n,v,t]=vote(m);
+ [...'abcd'].forEach((id,i)=>{el(id).textContent=id.toUpperCase()+(m&(1<<i)?' 赞成':' 反对');el(id).onclick=()=>{m^=1<<i;draw()}});
+ el('result').textContent=n+' 票赞成 · 严格多数'+(v?'通过':'未通过');
+ el('tie').textContent='采用 A 裁决规则时'+(t?'通过':'未通过');
+}
+el('reset').onclick=()=>{m=0;draw()};draw();
+</script></html>
