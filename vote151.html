@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一张表决规则，八根数据线 · 74LS151 / VOTE</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0d202b;color:#eef4ef;margin:0 auto;padding:26px 5%;max-width:1080px;font:16px/1.65 "Microsoft YaHei",system-ui,sans-serif}
+nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+nav{justify-content:space-between;border-bottom:1px solid #445562;padding-bottom:14px}
+a,output,.mint{color:#7aecd1}
+nav,output,table,code{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.3;margin:26px 0 8px}
+p{color:#bfd0d8;margin:6px 0 16px}
+button,input,select,textarea{color:inherit;background:#193341;border:1px solid #537182;border-radius:5px;padding:7px 12px;font:inherit}
+button,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#7aecd1;color:#091927}
+:focus-visible{outline:3px solid #ffc470}
+section{background:#081820;border-block:1px solid #47626d;padding:16px;margin:20px 0}
+output{display:block;font-size:18px;overflow-wrap:anywhere}
+.amber,[role=alert]{color:#ffbc75}
+svg{width:100%;display:block}
+table{width:100%;border-collapse:collapse;text-align:right}
+td,th{padding:7px 9px;border-bottom:1px solid #29424d;white-space:nowrap}
+th{color:#a6c4ce;font-weight:400}
+.scroll{overflow:auto}
+small{display:block;color:#b1c4cc;margin:20px 0}
+@media(max-width:600px){body{padding:14px}section{padding:10px}button,select{padding:7px}td,th{padding:6px}output{font-size:16px}}
+</style>
+<nav><b>74LS151 / VOTE</b><a href="index.html">返回主实验 ↗</a></nav>
+<h1>一张表决规则，八根数据线</h1>
+<p>把三个投票开关作为地址。选择规则后，每一列 D 都可以单独翻转，比较实际输出和应该得到的结果。</p>
+<div class="bar"><label>表决规则 <select id="rule"><option value="2">至少两票</option><option value="1">任意一票</option><option value="3">全票通过</option></select></label><button id="restore">按规则接线</button><button id="wrong">接反 D3</button></div>
+<section><div class="bar" id="people"><button>A</button><button>B</button><button>C</button></div>
+<div id="bus"></div>
+<output id="out" aria-live="polite"></output><p id="verify"></p>
+<div class="scroll"><table><thead><tr><th>地址 ABC</th><th>通道</th><th>赞成数</th><th>目标</th><th>同相</th><th>反相</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<small>A 为最高位，C 为最低位。选通有效，1 表示赞成。同相输出为选中的数据，反相输出为其逻辑非。切换规则会重新接线，点表格中的地址可回放投票。</small>
+<style>#bus{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:22px 0}#bus button{font:16px/1.7 Consolas,monospace;padding:4px 0}#bus .selected{outline:2px solid #ffbc75;outline-offset:1px}tr.selected{background:#1f3b49}</style>
+<script src="vote151.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let mask=wire(2),vote=3;
+const label=x=>x.toString(2).padStart(3,'0');
+const people=[...$('people').children];
+people.forEach((b,i)=>b.onclick=()=>{vote^=4>>i;draw()});
+for(let i=0;i<8;i++){
+ const button=document.createElement('button');
+ button.onclick=()=>{mask^=1<<i;draw()};
+ $('bus').append(button);
+}
+function draw(){
+ const data=checkRule(mask,+$('rule').value);
+ people.forEach((b,i)=>{
+   const yes=label(vote)[i]==='1';
+   b.textContent='ABC'[i]+' '+(yes?'赞成':'反对');b.setAttribute('aria-pressed',yes);
+ });
+ [...$('bus').children].forEach((b,i)=>{
+   b.classList.toggle('selected',i===vote);
+   b.innerHTML='D'+i+'<br>'+data[i].direct;
+   b.setAttribute('aria-pressed',!!data[i].direct);
+ });
+ const r=data[vote],bad=data.filter(row=>!row.ok);
+ $('out').textContent=label(vote)+' → D'+vote+' → '+(r.direct?'通过':'未通过')+'　反相端 '+r.inverse;
+ $('verify').textContent=bad.length?'接线不符　'+bad.map(x=>'D'+x.addr+' 对应 '+label(x.addr)).join('、'):'全部 8 种投票与规则一致';
+ $('rows').innerHTML=data.map(x=>'<tr class="'+(x.addr===vote?'selected':'')+'"><td><button data-n="'+x.addr+'">'+label(x.addr)+'</button></td><td>D'+x.addr+'</td><td>'+x.count+'</td><td>'+x.expected+'</td><td class="'+(x.ok?'mint':'amber')+'">'+x.direct+'</td><td>'+x.inverse+'</td></tr>').join('');
+}
+$('rows').onclick=e=>{if(e.target.dataset.n===undefined)return;vote=+e.target.dataset.n;draw();$('rows').querySelector('.selected button').focus({preventScroll:true})};
+$('rule').onchange=$('restore').onclick=()=>{mask=wire(+$('rule').value);draw()};
+$('wrong').onclick=()=>{mask=wire(+$('rule').value)^8;vote=3;draw()};draw();
+</script>
+</html>

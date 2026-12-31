@@ -86,3 +86,9 @@
 双击 [compare85.html](compare85.html)，保留同目录的 `compare85.js`。比较 0x80 和 0x7F，再让两数高四位相同。用两个四位比较级解释无符号字节的大小及首个差异位。参照 [TI SN74LS85](https://www.ti.com/lit/ds/symlink/sn74ls85.pdf)，最低级级联输入设为相等，仅讨论合法独热结果。遍历全部字节对，并独立检查 768 种单级输入。
 
 运行 `node test-compare85.cjs` 复现检查，无需安装依赖。
+
+## 一张表决规则，八根数据线
+
+双击 [vote151.html](vote151.html)，保留同目录的 `vote151.js`。在“至少两票”规则下，按 D0 至 D7 顺序应接 0、0、0、1、0、1、1、1。按“接反 D3”查看 011 为什么被误判，再手动修复。可比较任意一票与全票通过。采用 [TI SN74LS151](https://www.ti.com/lit/ds/symlink/sn74ls151.pdf) 选通时的八选一逻辑，遍历 3 条规则、256 种接线和 8 种投票，共 6,144 组。
+
+运行 `node test-vote151.cjs` 复现检查，无需安装依赖。
