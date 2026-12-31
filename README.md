@@ -80,3 +80,9 @@
 双击 [clock160.html](clock160.html)，保留同目录的 `clock160.js`。从 23:59:58 开始送两拍，再和 09:59:58 比较。页面把六个十进制计数级和外部译码逻辑分开讲解。“向高位进位”是系统级条件，包含外部译码，并非逐脚模拟芯片 RCO。用 [TI 计数器资料](https://www.ti.com/lit/ds/symlink/sn54163.pdf) 作为功能参考，不模拟传播延迟。测试逐秒与 UTC 时间对照，遍历全天计数和保持两种状态。
 
 运行 `node test-clock160.cjs` 复现检查，无需安装依赖。
+
+## 高四位和低四位，谁说了算？
+
+双击 [compare85.html](compare85.html)，保留同目录的 `compare85.js`。比较 0x80 和 0x7F，再让两数高四位相同。用两个四位比较级解释无符号字节的大小及首个差异位。参照 [TI SN74LS85](https://www.ti.com/lit/ds/symlink/sn74ls85.pdf)，最低级级联输入设为相等，仅讨论合法独热结果。遍历全部字节对，并独立检查 768 种单级输入。
+
+运行 `node test-compare85.cjs` 复现检查，无需安装依赖。
